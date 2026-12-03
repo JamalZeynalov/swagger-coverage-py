@@ -1,7 +1,6 @@
 import json
 import os
 import platform
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,6 +10,7 @@ import requests
 
 from swagger_coverage_py.configs import API_DOCS_FORMAT, DEBUG_MODE
 from swagger_coverage_py.docs_writers.api_doc_writer import write_api_doc_to_file
+from swagger_coverage_py.uri import coverage_output_dir
 
 
 class CoverageReporter:
@@ -18,14 +18,9 @@ class CoverageReporter:
         self.host = host
         self.verify = verify
         self.swagger_doc_file = f"swagger-doc-{api_name}.{API_DOCS_FORMAT}"
-        self.output_dir = self.__get_output_dir()
+        self.output_dir = coverage_output_dir(host)
         self.swagger_coverage_config = f"swagger-coverage-config-{api_name}.json"
         self.ignored_paths = self.__get_ignored_paths_from_config()
-
-    def __get_output_dir(self):
-        output_dir = "swagger-coverage-output"
-        subdir = re.match(r"(^\w*)://(.*)", self.host).group(2).replace(".", "_").replace(":", "_")
-        return f"{output_dir}/{subdir}"
 
     def __get_ignored_paths_from_config(self) -> List[str]:
         """Reads the swagger-coverage-config-<api_name>.json file and returns
@@ -72,24 +67,22 @@ class CoverageReporter:
             )
 
     def generate_report(self):
-        base_dir = os.path.join(os.path.dirname(__file__), "swagger-coverage-commandline")
-        lib_path = os.path.join(base_dir, "lib", "*")
+        script_name = "swagger-coverage-commandline"
+        if platform.system() == "Windows":
+            script_name += ".bat"
+        cmd_path = Path(__file__).parent / "swagger-coverage-commandline" / "bin" / script_name
+        assert cmd_path.exists(), f"No commandline tool found at {cmd_path}"
 
-        classpath = lib_path.replace("/", os.sep)
-        command = [
-            "java",
-            "-cp", classpath,
-            "com.github.viclovsky.swagger.coverage.CommandLine",
-            "-s", self.swagger_doc_file,
-            "-i", self.output_dir,
-        ]
+        command = [str(cmd_path), "-s", self.swagger_doc_file, "-i", self.output_dir]
         if self.swagger_coverage_config:
             command.extend(["-c", self.swagger_coverage_config])
 
+        # Suppress all output if not in debug mode
         if not DEBUG_MODE:
-            subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+            with open(os.devnull, "w") as devnull:
+                subprocess.run(command, stdout=devnull, stderr=devnull)
         else:
-            subprocess.run(command, check=True)
+            subprocess.run(command)
 
     def cleanup_input_files(self):
         shutil.rmtree(self.output_dir, ignore_errors=True)

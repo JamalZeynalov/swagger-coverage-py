@@ -1,3 +1,9 @@
+def coverage_output_dir(host: str) -> str:
+    _, url = host.split("://", 1)
+    subdir = url.replace("/", "-").replace(":", "_")
+    return f"swagger-coverage-output/{subdir}"
+
+
 class URI:
     def __init__(self, host: str, base_path, unformatted_path: str, **uri_params):
         self.host = host

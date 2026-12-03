@@ -1,8 +1,6 @@
 import json
 import os
-import pathlib
 import platform
-import re
 import urllib
 
 import yaml
@@ -10,7 +8,7 @@ from faker import Faker
 from requests import Response
 
 from swagger_coverage_py.configs import API_DOCS_FORMAT
-from swagger_coverage_py.uri import URI
+from swagger_coverage_py.uri import URI, coverage_output_dir
 
 
 class ApiDocsManagerBase:
@@ -56,7 +54,7 @@ class ApiDocsManagerBase:
                         value = urllib.parse.unquote(str(v))
                     else:
                         value = v
-                    properties[k] = {k: value, "type": value_type}
+                    properties[k] = {"example": value, "type": value_type}
 
                 request_body: dict = {
                     "content": {
@@ -128,17 +126,13 @@ class ApiDocsManagerBase:
     def _get_header_params(self) -> list:
         return self._get_other_request_params(params_key="headers", params_in="header")
 
-    def __get_output_subdir(self):
-        return re.match(r"(^\w*)://(.*)", self._uri.host).group(2).replace(".", "_").replace(":", "_")
-
     def write_schema(self):
         schema_dict = self._get_schema()
         rnd = Faker().pystr(min_chars=5, max_chars=5)
         file_name = f"{self._method.upper()} {self._uri.formatted[1::]}".replace(
             "/", "-"
         ).replace(":", "_")
-        path_ = f"swagger-coverage-output/{self.__get_output_subdir()}"
-        pathlib.Path(path_).mkdir(parents=True, exist_ok=True)
+        path_ = coverage_output_dir(self._uri.host)
         file_path = f"{path_}/{file_name}".split("?")[0]
         file_path = f"{file_path} ({rnd}).{API_DOCS_FORMAT}"
 
