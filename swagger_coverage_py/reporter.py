@@ -52,7 +52,9 @@ class CoverageReporter:
         cmd_path = Path(__file__).parent / "swagger-coverage-commandline" / "bin" / script_name
         assert cmd_path.exists(), f"No commandline tool found at {cmd_path}"
 
-        command = [str(cmd_path), "-s", self.swagger_doc_file, "-i", self.output_dir]
+        spec = Path(self.swagger_doc_file)
+        spec_arg = spec.as_uri() if spec.is_absolute() else self.swagger_doc_file
+        command = [str(cmd_path), "-s", spec_arg, "-i", self.output_dir]
         if self.swagger_coverage_config:
             command.extend(["-c", self.swagger_coverage_config])
 

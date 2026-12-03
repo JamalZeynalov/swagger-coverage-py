@@ -19,8 +19,8 @@ class ReportExclusionsTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.spec = json.loads((EXAMPLE / "swagger-doc-refresh.json").read_text())
-        self.config = json.loads((EXAMPLE / "swagger-coverage-config-refresh.json").read_text())
+        self.spec = json.loads((EXAMPLE / "swagger-doc-refresh.json").read_text(encoding="utf-8"))
+        self.config = json.loads((EXAMPLE / "swagger-coverage-config-refresh.json").read_text(encoding="utf-8"))
         self.inputs = self.root / "records"
         shutil.copytree(EXAMPLE / "swagger-coverage-output/localhost_8080", self.inputs)
         self.reporter = CoverageReporter("refresh", "http://localhost:8080")
@@ -35,11 +35,11 @@ class ReportExclusionsTest(unittest.TestCase):
         config_path.write_text(config)
         Path(self.reporter.swagger_doc_file).write_text(json.dumps(self.spec))
         self.reporter.generate_report()
-        self.assertEqual(config_path.read_text(), config)
-        return json.loads((self.root / "result.json").read_text())
+        self.assertEqual(config_path.read_text(encoding="utf-8"), config)
+        return json.loads((self.root / "result.json").read_text(encoding="utf-8"))
 
     def add_call(self, method, path):
-        data = json.loads((self.inputs / "call-1.json").read_text())
+        data = json.loads((self.inputs / "call-1.json").read_text(encoding="utf-8"))
         operation = data["paths"][REFRESH]["post"]
         data["paths"] = {path: {method: operation}}
         (self.inputs / (method + ".json")).write_text(json.dumps(data))
