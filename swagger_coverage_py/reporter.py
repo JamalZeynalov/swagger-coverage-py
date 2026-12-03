@@ -80,9 +80,9 @@ class CoverageReporter:
         # Suppress all output if not in debug mode
         if not DEBUG_MODE:
             with open(os.devnull, "w") as devnull:
-                subprocess.run(command, stdout=devnull, stderr=devnull)
+                subprocess.run(command, stdout=devnull, stderr=devnull, check=True)
         else:
-            subprocess.run(command)
+            subprocess.run(command, check=True)
 
     def cleanup_input_files(self):
         shutil.rmtree(self.output_dir, ignore_errors=True)
