@@ -1,6 +1,7 @@
 def coverage_output_dir(host: str) -> str:
     _, url = host.split("://", 1)
-    subdir = url.replace("/", "-").replace(":", "_")
+    authority, separator, path = url.partition("/")
+    subdir = (authority.replace(":", "_") + separator + path).replace("/", "-")
     return f"swagger-coverage-output/{subdir}"
 
 
