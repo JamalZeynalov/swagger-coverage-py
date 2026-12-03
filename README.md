@@ -1,5 +1,5 @@
 ![Supported Python Versions](https://img.shields.io/badge/python-3.6-blue)
-![Version](https://img.shields.io/badge/Version-2.0.1-blue)
+![Version](https://img.shields.io/badge/Version-3.6.0-blue)
 
 # swagger-coverage-py
 
@@ -155,10 +155,7 @@ def setup_swagger_coverage():
     }
 }
 ```
-The `path` section is designed to exclude specific endpoints (all methods) from the final HTML report.
-To do this, you need to set `enable` parameter to `true` and specify a list of endpoints (as you see them in the swagger doc) in the `ignore` section. 
-Then these endpoints will be removed from the API doc before it is saved locally.<br>
-Note: Remove already downloaded API docs before running a new version of this lib.
+Legacy `rules.paths` entries with `enable: true` are converted to exact path exclusions when the analyzer reads the configuration. All HTTP methods on those paths are skipped. If an older adapter saved a specification with paths removed, fetch the full specification once to restore them.
 
 > ### If you have more than 1 API then this config MUST:
 > #### 1. Be created for each microservice which you track using `CoverageListener`.
@@ -166,6 +163,15 @@ Note: Remove already downloaded API docs before running a new version of this li
 > may cause override in case you have multiple APIs
 > #### 2. Contain `writers` section with filename in the format: `swagger-coverage-report-<api_name>.html`
 > #### 3. Be placed in the root of your project
+
+Use the top-level `exclusions` list to filter operations or individual coverage conditions. Each entry accepts a Java regex for the OpenAPI `path`, an optional uppercase HTTP `method`, and a Java regex for the displayed `condition` name. At least one of `path` or `condition` is required. Regexes use substring search; anchor with `^` and `$` for an exact match.
+
+- `{"path":"^/auth/user/refresh$"}` excludes all methods on this path, including their recorded calls, from coverage and Missed.
+- Adding `"method":"POST"` limits the exclusion to POST.
+- Adding `"condition":"^HTTP status 400$"` keeps the operation and call counts, excluding only that check from the numerator and denominator.
+- `{"condition":"contains a value outside enum"}` excludes the matching condition across the API.
+
+The [offline refresh example](examples/exclusions/swagger-coverage-config-refresh.json) uses two condition exclusions.
 
 More examples of configuration options you can find in
 the [Configuration options](https://github.com/JamalZeynalov/swagger-coverage#configuration-options) section of the

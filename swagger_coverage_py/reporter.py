@@ -1,10 +1,8 @@
-import json
 import os
 import platform
 import shutil
 import subprocess
 from pathlib import Path
-from typing import List
 
 import requests
 
@@ -20,24 +18,6 @@ class CoverageReporter:
         self.swagger_doc_file = f"swagger-doc-{api_name}.{API_DOCS_FORMAT}"
         self.output_dir = coverage_output_dir(host)
         self.swagger_coverage_config = f"swagger-coverage-config-{api_name}.json"
-        self.ignored_paths = self.__get_ignored_paths_from_config()
-
-    def __get_ignored_paths_from_config(self) -> List[str]:
-        """Reads the swagger-coverage-config-<api_name>.json file and returns
-        a list of endpoints/paths to exclude from the report
-
-        """
-        paths_to_ignore = []
-        if not self.swagger_coverage_config:
-            return paths_to_ignore
-
-        with open(self.swagger_coverage_config, "r") as file:
-            data = json.load(file)
-            paths = data.get("rules").get("paths", {})
-            if paths.get("enable", False):
-                paths_to_ignore = paths.get("ignore")
-
-        return paths_to_ignore
 
     def setup(
         self, path_to_swagger_json: str, auth: object = None, cookies: dict = None
@@ -63,7 +43,6 @@ class CoverageReporter:
             write_api_doc_to_file(
                 self.swagger_doc_file,
                 api_doc_data=response,
-                paths_to_delete=self.ignored_paths,
             )
 
     def generate_report(self):

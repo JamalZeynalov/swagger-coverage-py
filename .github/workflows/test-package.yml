@@ -1,0 +1,25 @@
+name: Test installed package
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  report:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - run: python -m pip install build
+      - run: python -m build
+      - name: Install the wheel
+        run: python -c "import glob, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', *glob.glob('dist/*.whl')])"
+      - name: Run offline report tests against the installed package
+        run: python -I -m unittest discover -s tests -v
