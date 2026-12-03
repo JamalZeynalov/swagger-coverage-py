@@ -1,11 +1,11 @@
 ![Supported Python Versions](https://img.shields.io/badge/python-3.6-blue)
-![Version](https://img.shields.io/badge/Version-3.6.0-blue)
+![Version](https://img.shields.io/badge/Version-3.6.0.post1-blue)
 
 # swagger-coverage-py
 
 #### This project is the adapter that allows using [swagger-coverage](https://github.com/viclovsky/swagger-coverage) tool in Python projects (PyTest+Requests).
 
-Version 3.6.0 supports [report exclusions](#report-exclusions) by path, HTTP method, and condition name.
+Since version 3.6.0, the package supports [report exclusions](#report-exclusions) by path, HTTP method, and condition name.
 
 ## Original description summary:
 
@@ -177,7 +177,7 @@ Use the top-level `exclusions` list to filter operations or individual coverage 
 - Adding `"condition":"^HTTP status 400$"` keeps the operation and call counts, excluding only that check from the numerator and denominator.
 - `{"condition":"contains a value outside enum"}` excludes the matching condition across the API.
 
-The [offline refresh example](examples/exclusions/swagger-coverage-config-refresh.json) excludes `HTTP status 400` and `not empty body request` for `POST /auth/user/refresh`. With the same two recorded calls, coverage changes from 3/7 to 3/5 (60%).
+The [offline refresh example](https://github.com/JamalZeynalov/swagger-coverage-py/blob/v.3.6.0/examples/exclusions/swagger-coverage-config-refresh.json) excludes `HTTP status 400` and `not empty body request` for `POST /auth/user/refresh`. With the same two recorded calls, coverage changes from 3/7 to 3/5 (60%).
 
 Legacy `rules.paths` entries with `enable: true` are converted to exact path exclusions when the analyzer reads the configuration. All HTTP methods on those paths are skipped. If an older adapter saved a specification with paths removed, fetch the full specification once to restore them.
 
