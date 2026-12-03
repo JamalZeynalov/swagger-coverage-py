@@ -5,6 +5,8 @@
 
 #### This project is the adapter that allows using [swagger-coverage](https://github.com/viclovsky/swagger-coverage) tool in Python projects (PyTest+Requests).
 
+Version 3.6.0 supports [report exclusions](#report-exclusions) by path, HTTP method, and condition name.
+
 ## Original description summary:
 
 > Swagger-coverage gives a full picture about coverage of API tests (regression) based on OAS 2 (Swagger). By saying
@@ -134,12 +136,6 @@ def setup_swagger_coverage():
             ],
             "filter": []
         },
-        "paths": {
-            "enable": true,
-            "ignore": [
-                "/user/{username}"
-            ]
-        },
         "only-declared-status": {
             "enable": false
         },
@@ -147,6 +143,14 @@ def setup_swagger_coverage():
             "enable": true
         }
     },
+    "exclusions": [
+        { "path": "^/user/\\{username\\}$" },
+        {
+            "method": "POST",
+            "path": "^/auth/user/refresh$",
+            "condition": "^HTTP status 400$"
+        }
+    ],
     "writers": {
         "html": {
             "locale": "en",
@@ -155,7 +159,7 @@ def setup_swagger_coverage():
     }
 }
 ```
-Legacy `rules.paths` entries with `enable: true` are converted to exact path exclusions when the analyzer reads the configuration. All HTTP methods on those paths are skipped. If an older adapter saved a specification with paths removed, fetch the full specification once to restore them.
+
 
 > ### If you have more than 1 API then this config MUST:
 > #### 1. Be created for each microservice which you track using `CoverageListener`.
@@ -164,6 +168,8 @@ Legacy `rules.paths` entries with `enable: true` are converted to exact path exc
 > #### 2. Contain `writers` section with filename in the format: `swagger-coverage-report-<api_name>.html`
 > #### 3. Be placed in the root of your project
 
+#### Report exclusions
+
 Use the top-level `exclusions` list to filter operations or individual coverage conditions. Each entry accepts a Java regex for the OpenAPI `path`, an optional uppercase HTTP `method`, and a Java regex for the displayed `condition` name. At least one of `path` or `condition` is required. Regexes use substring search; anchor with `^` and `$` for an exact match.
 
 - `{"path":"^/auth/user/refresh$"}` excludes all methods on this path, including their recorded calls, from coverage and Missed.
@@ -171,7 +177,9 @@ Use the top-level `exclusions` list to filter operations or individual coverage 
 - Adding `"condition":"^HTTP status 400$"` keeps the operation and call counts, excluding only that check from the numerator and denominator.
 - `{"condition":"contains a value outside enum"}` excludes the matching condition across the API.
 
-The [offline refresh example](examples/exclusions/swagger-coverage-config-refresh.json) uses two condition exclusions.
+The [offline refresh example](examples/exclusions/swagger-coverage-config-refresh.json) excludes `HTTP status 400` and `not empty body request` for `POST /auth/user/refresh`. With the same two recorded calls, coverage changes from 3/7 to 3/5 (60%).
+
+Legacy `rules.paths` entries with `enable: true` are converted to exact path exclusions when the analyzer reads the configuration. All HTTP methods on those paths are skipped. If an older adapter saved a specification with paths removed, fetch the full specification once to restore them.
 
 More examples of configuration options you can find in
 the [Configuration options](https://github.com/JamalZeynalov/swagger-coverage#configuration-options) section of the
