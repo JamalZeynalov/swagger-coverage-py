@@ -1,0 +1,19 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Synthetic refresh example",
+    "version": "1"
+  },
+  "paths": {
+    "/auth/user/refresh": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    }
+  }
+}

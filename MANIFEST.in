@@ -1,3 +1,5 @@
 include swagger_coverage_py/swagger-coverage-commandline/bin/swagger-coverage-commandline
 include swagger_coverage_py/swagger-coverage-commandline/bin/swagger-coverage-commandline.bat
 include swagger_coverage_py/swagger-coverage-commandline/lib/*.jar
+recursive-include examples/exclusions *.json
+include tests/test_exclusions.py

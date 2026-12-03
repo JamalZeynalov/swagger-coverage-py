@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setup(
     name="swagger-coverage",
-    version="3.5.2",
+    version="3.6.0",
     author="Jamal Zeinalov",
     author_email="jamal.zeynalov@gmail.com",
     description='Python adapter for "swagger-coverage" tool',
@@ -25,6 +25,7 @@ setup(
         "PyYAML>=6.0",
         "python-dotenv>=0.21.0",
         "rootpath==0.1.0",
+        "six",
         "environs>=9.5.0",
     ],
     python_requires=">=3.6",

@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "only-declared-status": {
+      "enable": false
+    }
+  },
+  "exclusions": [
+    {
+      "method": "POST",
+      "path": "^/auth/user/refresh$",
+      "condition": "^HTTP status 400$"
+    },
+    {
+      "method": "POST",
+      "path": "^/auth/user/refresh$",
+      "condition": "^not empty body request$"
+    }
+  ],
+  "writers": {
+    "html": {
+      "locale": "en",
+      "filename": "report.html"
+    },
+    "json": {
+      "filename": "results.json"
+    }
+  }
+}
