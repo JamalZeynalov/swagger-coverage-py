@@ -1,7 +1,6 @@
 import json
 import os
 import platform
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,6 +10,7 @@ import requests
 
 from swagger_coverage_py.configs import API_DOCS_FORMAT, DEBUG_MODE
 from swagger_coverage_py.docs_writers.api_doc_writer import write_api_doc_to_file
+from swagger_coverage_py.uri import coverage_output_dir
 
 
 class CoverageReporter:
@@ -18,16 +18,9 @@ class CoverageReporter:
         self.host = host
         self.verify = verify
         self.swagger_doc_file = f"swagger-doc-{api_name}.{API_DOCS_FORMAT}"
-        self.output_dir = self.__get_output_dir()
+        self.output_dir = coverage_output_dir(host)
         self.swagger_coverage_config = f"swagger-coverage-config-{api_name}.json"
         self.ignored_paths = self.__get_ignored_paths_from_config()
-
-    def __get_output_dir(self):
-        output_dir = "swagger-coverage-output"
-        subdir = re.match(r"(^\w*)://(.*)", self.host).group(2)
-        if "/" in subdir:
-            subdir = subdir.replace("/", "-")
-        return f"{output_dir}/{subdir}"
 
     def __get_ignored_paths_from_config(self) -> List[str]:
         """Reads the swagger-coverage-config-<api_name>.json file and returns
