@@ -31,7 +31,7 @@ class SwaggerSchemasManager(ApiDocsManagerBase):
         params = (
             self._get_path_params()
             + self._get_query_params()
-            + self._get_body_params()
+            + self._get_swagger_body_params()
             + self._get_header_params()
         )
         dict_ = {
@@ -43,6 +43,22 @@ class SwaggerSchemasManager(ApiDocsManagerBase):
             }
         }
         return dict_
+
+    def _get_swagger_body_params(self) -> list:
+        """Swagger 2 has no "requestBody": the JSON body is a parameter "in": "body"."""
+        request_body = self._get_body_params()
+        if not request_body:
+            return []
+        content = request_body["content"]["application/json"]
+        return [
+            {
+                "name": "body",
+                "in": "body",
+                "required": False,
+                "schema": content["schema"],
+                "x-example": content["example"],
+            }
+        ]
 
     def _get_schema(self):
         schema_dict = {
