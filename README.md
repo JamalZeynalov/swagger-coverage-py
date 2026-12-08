@@ -1,5 +1,6 @@
-![Supported Python Versions](https://img.shields.io/badge/python-3.6-blue)
-![Version](https://img.shields.io/badge/Version-3.6.0.post1-blue)
+[![PyPI](https://img.shields.io/pypi/v/swagger-coverage)](https://pypi.org/project/swagger-coverage/)
+[![Python](https://img.shields.io/pypi/pyversions/swagger-coverage)](https://pypi.org/project/swagger-coverage/)
+[![Tests](https://github.com/JamalZeynalov/swagger-coverage-py/actions/workflows/test-package.yml/badge.svg)](https://github.com/JamalZeynalov/swagger-coverage-py/actions/workflows/test-package.yml)
 
 # swagger-coverage-py
 
@@ -25,7 +26,7 @@ here: [allure-results-sample](https://github.com/JamalZeynalov/allure-results-sa
 
 ### 0. Resolve dependencies:
 
-* python 3.6+
+* python 3.10+
 * java JDK 11+ (with JAVA_HOME environment variable set)
 * Enable Long Paths (Windows only). Check the
   guide [HERE](https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation#enable-long-paths-in-windows-10-version-1607-and-later)

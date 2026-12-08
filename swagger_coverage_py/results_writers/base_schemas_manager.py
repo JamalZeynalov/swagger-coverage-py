@@ -95,16 +95,32 @@ class ApiDocsManagerBase:
 
         return request_body
 
-    def _get_other_request_params(self, params_key: str, params_in: str) -> list:
-        prams_raw = self._other_request_params.get(params_key, {})
-        if prams_raw:
-            params = list(prams_raw.items())
-        else:
-            params = []
+    @staticmethod
+    def _split_query(query: str) -> list:
+        """'a=1&flag&b=x=y' -> [('a', '1'), ('flag', ''), ('b', 'x=y')]"""
+        pairs = []
+        for part in query.split("&"):
+            if part:
+                key, _, value = part.partition("=")
+                pairs.append((key, value))
+        return pairs
 
-        raw = self._uri.raw.split("?")
-        if len(raw) > 1:
-            params += [tuple(x.split("=")) for x in str(raw[1]).split("&")]
+    def _get_other_request_params(self, params_key: str, params_in: str) -> list:
+        # "requests" accepts a dict, a list of pairs or a ready query string
+        params_raw = self._other_request_params.get(params_key) or {}
+        if isinstance(params_raw, bytes):
+            params_raw = params_raw.decode()
+        if isinstance(params_raw, str):
+            params = self._split_query(params_raw)
+        elif hasattr(params_raw, "items"):
+            params = list(params_raw.items())
+        else:
+            params = list(params_raw)
+
+        # A query string written right in the path ("/items?limit=5") is part of the query only
+        raw = self._uri.raw.split("?", 1)
+        if params_in == "query" and len(raw) > 1:
+            params += self._split_query(raw[1])
         if not params:
             return []
 
